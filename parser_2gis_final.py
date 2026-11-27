@@ -498,8 +498,18 @@ PRESETS = {
 
 CUSTOM_KEY = str(len(PRESETS) + 1)
 
-CITIES = ['moscow', 'spb', 'kazan', 'sochi', 'ekaterinburg', 'novosibirsk',
-          'samara', 'rostov-na-donu', 'ufa', 'chelyabinsk', 'krasnodar', 'vladivostok']
+CITIES = [
+    'moscow', 'spb', 'kazan', 'sochi', 'ekaterinburg', 'novosibirsk',
+    'samara', 'rostov-na-donu', 'ufa', 'chelyabinsk', 'krasnodar', 'vladivostok',
+    'nizhny-novgorod', 'volgograd', 'perm', 'krasnoyarsk', 'voronezh', 'saratov',
+    'tolyatti', 'izhevsk', 'barnaul', 'ulyanovsk', 'irkutsk', 'khabarovsk',
+    'yaroslavl', 'omsk', 'orenburg', 'tomsk', 'belgorod', 'kemerovo',
+    'astrakhan', 'ryazan', 'lipetsk', 'tula', 'kursk', 'penza', 'kirov',
+    'cheboksary', 'kaliningrad', 'balashikha', 'khanty-mansiysk', 'surgut',
+    'nizhnevartovsk', 'petrozavodsk', 'arkhangelsk', 'murmansk', 'yakutsk',
+    'blagoveshchensk', 'chita', 'magnitogorsk', 'zlatoust', 'miass',
+    'kamensk-uralsky', 'sterlitamak', 'novokuznetsk', 'komsomolsk-na-amure',
+]
 
 
 def interactive_menu():
