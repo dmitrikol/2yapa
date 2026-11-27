@@ -511,6 +511,32 @@ CITIES = [
     'kamensk-uralsky', 'sterlitamak', 'novokuznetsk', 'komsomolsk-na-amure',
 ]
 
+# Русские подписи городов для интерфейса. Ключи — служебные значения для URL 2GIS.
+CITY_LABELS = {
+    'moscow': 'Москва', 'spb': 'Санкт-Петербург', 'kazan': 'Казань',
+    'sochi': 'Сочи', 'ekaterinburg': 'Екатеринбург',
+    'novosibirsk': 'Новосибирск', 'samara': 'Самара',
+    'rostov-na-donu': 'Ростов-на-Дону', 'ufa': 'Уфа',
+    'chelyabinsk': 'Челябинск', 'krasnodar': 'Краснодар',
+    'vladivostok': 'Владивосток', 'nizhny-novgorod': 'Нижний Новгород',
+    'volgograd': 'Волгоград', 'perm': 'Пермь', 'krasnoyarsk': 'Красноярск',
+    'voronezh': 'Воронеж', 'saratov': 'Саратов', 'tolyatti': 'Тольятти',
+    'izhevsk': 'Ижевск', 'barnaul': 'Барнаул', 'ulyanovsk': 'Ульяновск',
+    'irkutsk': 'Иркутск', 'khabarovsk': 'Хабаровск', 'yaroslavl': 'Ярославль',
+    'omsk': 'Омск', 'orenburg': 'Оренбург', 'tomsk': 'Томск',
+    'belgorod': 'Белгород', 'kemerovo': 'Кемерово', 'astrakhan': 'Астрахань',
+    'ryazan': 'Рязань', 'lipetsk': 'Липецк', 'tula': 'Тула', 'kursk': 'Курск',
+    'penza': 'Пенза', 'kirov': 'Киров', 'cheboksary': 'Чебоксары',
+    'kaliningrad': 'Калининград', 'balashikha': 'Балашиха',
+    'khanty-mansiysk': 'Ханты-Мансийск', 'surgut': 'Сургут',
+    'nizhnevartovsk': 'Нижневартовск', 'petrozavodsk': 'Петрозаводск',
+    'arkhangelsk': 'Архангельск', 'murmansk': 'Мурманск',
+    'yakutsk': 'Якутск', 'blagoveshchensk': 'Благовещенск', 'chita': 'Чита',
+    'magnitogorsk': 'Магнитогорск', 'zlatoust': 'Златоуст', 'miass': 'Миасс',
+    'kamensk-uralsky': 'Каменск-Уральский', 'sterlitamak': 'Стерлитамак',
+    'novokuznetsk': 'Новокузнецк', 'komsomolsk-na-amure': 'Комсомольск-на-Амуре',
+}
+
 
 def interactive_menu():
     """Возвращает (query, city, out, max_results) или None для выхода."""
@@ -537,7 +563,7 @@ def interactive_menu():
                 continue
             print('Выберите город:')
             for i, c in enumerate(CITIES, 1):
-                print(f'  {i}. {c}')
+                print(f'  {i}. {CITY_LABELS.get(c, c)}')
             city_num = input('Номер города (по умолчанию 1): ').strip()
             city = CITIES[int(city_num) - 1] if city_num and int(city_num) > 0 and int(city_num) <= len(CITIES) else CITIES[0]
             max_s = input('Сколько организаций (по умолчанию 100): ').strip()

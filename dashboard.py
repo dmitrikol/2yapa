@@ -20,7 +20,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 
 from parser_2gis_final import (
-    parse_2gis, enrich_contacts, FIELD_DEFS, PRESETS, CITIES,
+    parse_2gis, enrich_contacts, FIELD_DEFS, PRESETS, CITIES, CITY_LABELS,
     columns_for, slugify, save_csv, save_json,
 )
 
@@ -156,7 +156,8 @@ class Handler(BaseHTTPRequestHandler):
                 {'query': v[0], 'city': v[1], 'title': v[3]}
                 for v in PRESETS.values()
             ]
-            self._send({'fields': fields, 'presets': presets, 'cities': CITIES})
+            self._send({'fields': fields, 'presets': presets, 'cities': CITIES,
+                        'city_labels': CITY_LABELS})
             return
 
         if path == '/api/status':

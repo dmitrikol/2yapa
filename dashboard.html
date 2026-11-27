@@ -239,12 +239,7 @@
     function fillCities() {
       const sel = el('city');
       sel.innerHTML = '';
-      const names = {
-        moscow:'Москва', spb:'Санкт-Петербург', kazan:'Казань', sochi:'Сочи',
-        ekaterinburg:'Екатеринбург', novosibirsk:'Новосибирск', samara:'Самара',
-        'rostov-na-donu':'Ростов-на-Дону', ufa:'Уфа', chelyabinsk:'Челябинск',
-        krasnodar:'Краснодар', vladivostok:'Владивосток'
-      };
+      const names = CFG.city_labels || {};
       (CFG.cities || ['moscow']).forEach(c => {
         const o = document.createElement('option');
         o.value = c;
