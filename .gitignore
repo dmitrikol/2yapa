@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Результаты парсинга
+apteka/
+azs/
+cafe/
+fitnes/
+salon_krasoty/
+*organizations*.csv
+*organizations*.json
+
+# Логи и временные файлы
+*.log
+*.tmp

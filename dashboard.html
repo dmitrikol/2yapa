@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2YAPA — Дашборд</title>
+  <style>
+    :root {
+      --bg: #12131a; --card: #1c1f2b; --card2: #14161f; --text: #e8e9ef;
+      --muted: #8b8fa3; --border: #31364a; --accent: #e94560;
+      --accent2: #4f8cff; --ok: #2ecc71; --warn: #f5b041;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text); min-height: 100vh; padding: 22px;
+      font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+    h1 { text-align: center; color: var(--accent); margin-bottom: 6px; font-size: 26px; }
+    .subtitle { text-align: center; color: var(--muted); margin-bottom: 22px; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    .panel { background: var(--card); padding: 20px; border-radius: 10px; border: 1px solid var(--border); }
+    .panel h3 { margin-bottom: 16px; color: var(--accent); font-size: 16px; }
+    .row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .row > label { font-size: 12px; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--card2); color: var(--text); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent2); }
+    button {
+      padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer;
+      background: var(--accent2); color: #fff; font-size: 13px; font-weight: 600;
+      transition: opacity .2s, transform .1s;
+    }
+    button:hover:not(:disabled) { opacity: .85; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    button.primary { background: var(--accent); width: 100%; padding: 12px; font-size: 15px; margin-top: 6px; }
+    button.ghost { background: #31364a; }
+    .mini-actions { display: flex; gap: 8px; }
+    .mini-actions button { flex: 1; padding: 7px 4px; font-size: 12px; }
+
+    .fields {
+      max-height: 260px; overflow-y: auto; background: var(--card2);
+      border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    }
+    .field { display: flex; align-items: center; gap: 9px; padding: 5px 2px; cursor: pointer; }
+    .field input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .field .src { margin-left: auto; color: var(--muted); font-size: 10px; }
+
+    .statusbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .badge { padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 12px; background: #31364a; }
+    .badge.idle { background: #265b47; color: #7ff0b7; }
+    .badge.running { background: #6b4b12; color: #ffd479; }
+    .badge.done { background: #1c5c3a; color: #8ff2b5; }
+    .badge.error { background: #6b2020; color: #ff9a9a; }
+    .progress { height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+    .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width .4s; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stat { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; min-width: 130px; }
+    .stat b { display: block; font-size: 18px; color: var(--accent2); }
+    .stat span { color: var(--muted); font-size: 11px; }
+
+    .log {
+      background: #0c0e14; border: 1px solid var(--border); border-radius: 6px;
+      height: 180px; overflow-y: auto; padding: 10px; font-family: Consolas, monospace;
+      font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+    }
+    .log .line { color: #b9bed0; }
+    .log .line:last-child { color: var(--ok); }
+
+    .toolbar { display: flex; gap: 10px; align-items: center; margin: 16px 0 10px; flex-wrap: wrap; }
+    .toolbar input { max-width: 280px; }
+    .table-wrap { overflow: auto; max-height: 460px; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { position: sticky; top: 0; background: #232738; color: var(--accent); cursor: pointer; user-select: none; z-index: 1; }
+    th:hover { background: #2b3044; }
+    tr:hover td { background: #222634; }
+    .empty { padding: 24px; text-align: center; color: var(--muted); }
+
+    .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .files { margin-top: 20px; }
+    .files h4 { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .file-list { max-height: 180px; overflow-y: auto; background: var(--card2); border-radius: 6px; padding: 10px; font-size: 12px; }
+    .file-list .folder { color: var(--accent2); font-weight: 700; margin: 6px 0 3px; }
+    .file-list a { display: block; color: var(--text); text-decoration: none; padding: 2px 0 2px 14px; }
+    .file-list a:hover { color: var(--accent); text-decoration: underline; }
+    .file-list .size { color: var(--muted); font-size: 10px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>2YAPA</h1>
+    <div class="subtitle">Выберите категорию, поля и нажмите «Запустить парсинг»</div>
+
+    <div class="grid">
+      <!-- Левая панель: настройки -->
+      <div class="panel left-col">
+        <h3>Настройки</h3>
+
+        <div class="row">
+          <label for="preset">Категория</label>
+          <select id="preset" onchange="onPreset()"></select>
+        </div>
+
+        <div class="row">
+          <label for="query">Поисковый запрос</label>
+          <input type="text" id="query" placeholder="Например: аптека">
+        </div>
+
+        <div class="row">
+          <label for="city">Город</label>
+          <select id="city"></select>
+        </div>
+
+        <div class="row">
+          <label for="max">Сколько организаций собрать</label>
+          <input type="number" id="max" value="100" min="1" max="1000">
+        </div>
+
+        <div class="row">
+          <label for="contactLimit">Карточек для полного обогащения (0 — все)</label>
+          <input type="number" id="contactLimit" value="0" min="0" max="1000">
+        </div>
+
+        <div class="row">
+          <label for="headless">Режим браузера</label>
+          <select id="headless">
+            <option value="true">Скрытый (быстрее)</option>
+            <option value="false">Видимый</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Какие данные парсить</label>
+          <div class="fields" id="fields"></div>
+        </div>
+
+        <div class="mini-actions">
+          <button class="ghost" onclick="selectAll()">Все</button>
+          <button class="ghost" onclick="selectName()">Только название</button>
+          <button class="ghost" onclick="selectNone()">Сбросить</button>
+        </div>
+
+        <button class="primary" id="parseBtn" onclick="startParse()">Запустить парсинг</button>
+      </div>
+
+      <!-- Правая панель: результат -->
+      <div class="panel right-col">
+        <h3>Результаты</h3>
+
+        <div class="statusbar">
+          <span class="badge idle" id="statusText">Ожидание</span>
+          <span id="statusInfo" style="color:var(--muted);font-size:12px;"></span>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+
+        <div class="stats">
+          <div class="stat"><b id="statCount">0</b><span>организаций</span></div>
+          <div class="stat"><b id="statFolder">—</b><span>папка результатов</span></div>
+          <div class="stat"><b id="statTime">—</b><span>время работы</span></div>
+        </div>
+
+        <div class="log" id="log"><div class="line">Ожидание запуска...</div></div>
+
+        <div class="toolbar">
+          <input type="text" id="search" placeholder="Поиск по таблице..." oninput="renderTable()">
+          <button class="ghost" onclick="download('csv')">Скачать CSV</button>
+          <button class="ghost" onclick="download('json')">Скачать JSON</button>
+          <button class="ghost" onclick="resetResults()">Сбросить результаты</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="resultsTable" style="display:none">
+            <thead><tr id="tableHead"></tr></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div class="empty" id="emptyMsg">Результатов пока нет</div>
+        </div>
+
+        <div class="files">
+          <h4>Сохранённые файлы</h4>
+          <div class="file-list" id="fileList">Загрузка...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;   // порт может быть динамическим
+    let CFG = { presets: [], fields: [], cities: [] };
+    let ROWS = [], COLS = [], FOLDER = '', BASENAME = '2gis_organizations', RUNNING = false;
+    let lastLogCount = 0, startTime = 0, timerId = null, sortIdx = -1, sortAsc = true;
+
+    async function api(path, method = 'GET', body = null) {
+      const opt = { method };
+      if (body) {
+        opt.headers = { 'Content-Type': 'application/json' };
+        opt.body = JSON.stringify(body);
+      }
+      const res = await fetch(API + path, opt);
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (e) { data = text; }
+      if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+      return data;
+    }
+
+    function el(id) { return document.getElementById(id); }
+
+    async function init() {
+      try {
+        CFG = await api('/api/config');
+        fillPresets();
+        fillCities();
+        fillFields();
+        onPreset();
+      } catch (e) {
+        console.error(e);
+      }
+      await loadFiles();
+      pollStatus();
+    }
+
+    function fillPresets() {
+      const sel = el('preset');
+      sel.innerHTML = '';
+      CFG.presets.forEach(p => {
+        const o = document.createElement('option');
+        o.value = p.query;
+        o.textContent = p.title;
+        sel.appendChild(o);
+      });
+    }
+
+    function fillCities() {
+      const sel = el('city');
+      sel.innerHTML = '';
+      const names = {
+        moscow:'Москва', spb:'Санкт-Петербург', kazan:'Казань', sochi:'Сочи',
+        ekaterinburg:'Екатеринбург', novosibirsk:'Новосибирск', samara:'Самара',
+        'rostov-na-donu':'Ростов-на-Дону', ufa:'Уфа', chelyabinsk:'Челябинск',
+        krasnodar:'Краснодар', vladivostok:'Владивосток'
+      };
+      (CFG.cities || ['moscow']).forEach(c => {
+        const o = document.createElement('option');
+        o.value = c;
+        o.textContent = names[c] || c;
+        sel.appendChild(o);
+      });
+      sel.value = 'moscow';
+    }
+
+    function fillFields() {
+      const box = el('fields');
+      box.innerHTML = '';
+      CFG.fields.forEach(f => {
+        const label = document.createElement('label');
+        label.className = 'field';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = f.key;
+        cb.checked = (f.key === 'name');   // по умолчанию только название
+        const title = document.createElement('span');
+        title.textContent = f.title;
+        const src = document.createElement('span');
+        src.className = 'src';
+        src.textContent = f.source || '';
+        label.appendChild(cb); label.appendChild(title); label.appendChild(src);
+        box.appendChild(label);
+      });
+    }
+
+    function onPreset() {
+      const q = el('preset').value;
+      const p = CFG.presets.find(x => x.query === q);
+      if (!p) return;
+      el('query').value = p.query;
+      if (p.city && el('city').querySelector(`option[value="${p.city}"]`)) {
+        el('city').value = p.city;
+      }
+    }
+
+    function getFields() {
+      return [...document.querySelectorAll('#fields input:checked')].map(x => x.value);
+    }
+    function selectAll() {
+      document.querySelectorAll('#fields input').forEach(x => x.checked = true);
+    }
+    function selectName() {
+      document.querySelectorAll('#fields input').forEach(x => x.checked = (x.value === 'name'));
+    }
+    function selectNone() {
+      document.querySelectorAll('#fields input').forEach(x => x.checked = false);
+    }
+
+    async function startParse() {
+      if (RUNNING) return;
+      const cfg = {
+        query: (el('query').value || el('preset').value || '').trim() || 'cafe',
+        city: el('city').value || 'moscow',
+        max: parseInt(el('max').value) || 100,
+        contact_limit: parseInt(el('contactLimit').value) || 0,
+        headless: el('headless').value === 'true',
+        fields: getFields().length ? getFields() : ['name']
+      };
+      try {
+        await api('/api/parse', 'POST', cfg);
+        RUNNING = true;
+        el('parseBtn').disabled = true;
+        startTime = Date.now();
+        lastLogCount = 0;
+        el('log').innerHTML = '';
+        ROWS = []; COLS = []; FOLDER = ''; BASENAME = '2gis_organizations';
+        setStatus('running', 'Парсинг...');
+        el('progressBar').style.width = '5%';
+        if (timerId) clearInterval(timerId);
+        timerId = setInterval(pollStatus, 1000);
+      } catch (e) {
+        setStatus('error', e.message);
+      }
+    }
+
+    function setStatus(status, text) {
+      const b = el('statusText');
+      b.className = 'badge ' + status;
+      b.textContent = text;
+    }
+
+    async function pollStatus() {
+      try {
+        const s = await api('/api/status');
+        // Лог
+        const logs = s.logs || [];
+        if (logs.length < lastLogCount) { el('log').innerHTML = ''; lastLogCount = 0; }
+        for (let i = lastLogCount; i < logs.length; i++) {
+          const d = document.createElement('div');
+          d.className = 'line';
+          d.textContent = logs[i];
+          el('log').appendChild(d);
+        }
+        if (logs.length > lastLogCount) {
+          lastLogCount = logs.length;
+          el('log').scrollTop = el('log').scrollHeight;
+        }
+
+        el('statCount').textContent = s.count || 0;
+        if (s.folder) { FOLDER = s.folder; el('statFolder').textContent = FOLDER; }
+        if (s.basename) BASENAME = s.basename;
+        if (startTime) {
+          const sec = Math.floor((Date.now() - startTime) / 1000);
+          el('statTime').textContent = sec + ' с';
+        }
+
+        if (s.status === 'running') {
+          setStatus('running', 'Парсинг...');
+          const max = parseInt(el('max').value) || 100;
+          const pct = Math.min(95, 5 + Math.round((s.count || 0) / max * 90));
+          el('progressBar').style.width = pct + '%';
+          el('statusInfo').textContent = s.query || '';
+        } else if (s.status === 'done') {
+          clearInterval(timerId); timerId = null;
+          RUNNING = false;
+          el('parseBtn').disabled = false;
+          setStatus('done', 'Готово');
+          el('progressBar').style.width = '100%';
+          await loadResults();
+          await loadFiles();
+        } else if (s.status === 'error') {
+          clearInterval(timerId); timerId = null;
+          RUNNING = false;
+          el('parseBtn').disabled = false;
+          setStatus('error', 'Ошибка');
+          el('statusInfo').textContent = s.error || '';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadResults() {
+      const data = await api('/api/results');
+      COLS = data.columns || [];
+      ROWS = data.rows || [];
+      renderTable();
+    }
+
+    function renderTable() {
+      const table = el('resultsTable'), head = el('tableHead'), body = el('tableBody');
+      const q = (el('search').value || '').toLowerCase().trim();
+      const rows = q ? ROWS.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q))) : ROWS;
+      head.innerHTML = '';
+      COLS.forEach((c, i) => {
+        const th = document.createElement('th');
+        th.textContent = c + (sortIdx === i ? (sortAsc ? ' ▲' : ' ▼') : '');
+        th.onclick = () => { sortAsc = (sortIdx === i) ? !sortAsc : true; sortIdx = i; renderTable(); };
+        head.appendChild(th);
+      });
+      body.innerHTML = '';
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        COLS.forEach(c => {
+          const td = document.createElement('td');
+          td.textContent = r[c] == null ? '' : r[c];
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      table.style.display = rows.length ? 'table' : 'none';
+      el('emptyMsg').style.display = rows.length ? 'none' : 'block';
+      el('emptyMsg').textContent = COLS.length ? 'Ничего не найдено' : 'Результатов пока нет';
+    }
+
+    function download(kind) {
+      if (!FOLDER) { alert('Сначала запустите парсинг'); return; }
+      const path = FOLDER + '/' + BASENAME + '.' + kind;
+      window.location.href = API + '/api/download?path=' + encodeURIComponent(path);
+    }
+
+    async function resetResults() {
+      if (RUNNING) { alert('Дождитесь окончания парсинга'); return; }
+      try {
+        await api('/api/reset', 'POST', {});
+      } catch (e) { /* сервер мог быть перезапущен */ }
+      ROWS = []; COLS = []; FOLDER = ''; BASENAME = '2gis_organizations';
+      sortIdx = -1; sortAsc = true; startTime = 0; lastLogCount = 0;
+      el('search').value = '';
+      el('statCount').textContent = '0';
+      el('statFolder').textContent = '—';
+      el('statTime').textContent = '—';
+      el('progressBar').style.width = '0%';
+      el('statusInfo').textContent = '';
+      el('log').innerHTML = '<div class="line">Результаты сброшены. Готовы к новому запросу.</div>';
+      renderTable();
+      setStatus('idle', 'Ожидание');
+    }
+
+    async function loadFiles() {
+      try {
+        const data = await api('/api/files');
+        const box = el('fileList');
+        box.innerHTML = '';
+        if (!data.length) { box.textContent = 'Файлов пока нет'; return; }
+        data.forEach(item => {
+          const f = document.createElement('div');
+          f.className = 'folder';
+          f.textContent = item.folder + '/';
+          box.appendChild(f);
+          item.files.forEach(file => {
+            const a = document.createElement('a');
+            a.href = API + '/api/download?path=' + encodeURIComponent(file.path);
+            a.textContent = '↳ ' + file.name;
+            a.title = 'Скачать';
+            const sz = document.createElement('span');
+            sz.className = 'size';
+            sz.textContent = ' (' + Math.ceil(file.size / 1024) + ' КБ)';
+            a.appendChild(sz);
+            box.appendChild(a);
+          });
+        });
+      } catch (e) { el('fileList').textContent = 'Ошибка загрузки'; }
+    }
+
+    init();
+  </script>
+</body>
+</html>
